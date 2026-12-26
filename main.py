@@ -71,6 +71,14 @@ def review_voice(line):
     return sum(1 for pat in REVIEW_MARKERS if re.search(pat, low))
 
 
+def sentence_count(line):
+    """Count sentence-ending marks; the brief wants exactly one line
+    and the benchmark winners land as a single sentence, so extra
+    terminators are penalised in score().
+    """
+    return sum(line.count(mark) for mark in ".!?")
+
+
 def score(line):
     spec = specifics(line)
     contrast = has_contrast(line)
@@ -83,7 +91,7 @@ def score(line):
     points += max(0.0, (90 - n)) * 0.12        # economy: shorter is tighter
     if n > 80:
         points -= (n - 80) * 0.5               # benchmark ceiling
-    if line.count(".") + line.count("!") + line.count("?") > 1:
+    if sentence_count(line) > 1:
         points -= 5.0                          # one sentence only
     return points, spec, contrast, voice
 
